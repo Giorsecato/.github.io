@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CA7RIEL & Paco Amoroso | Análisis Transmedia</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Config for Custom Colors/Fonts -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        'npr-warm': '#F9F6F0',
+                        'npr-dark': '#2A2A2A',
+                        'npr-accent': '#D9381E', // Warm red accent
+                        'npr-blue': '#1D4ED8', // Sombrero azul reference
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- 
+    CRITICAL REQUIREMENTS PLACEHOLDERS:
+    
+    <!- - Chosen Palette: Warm Neutrals (Stone/Beige #F9F6F0) with Dark Slate typography and subtle Red/Blue accents representing the duo's eccentric but grounded aesthetic. - ->
+    
+    <!- - Application Structure Plan: A single-page dashboard structured via a tabbed navigation system. This allows users to focus on one of Jenkins' three principles at a time without being overwhelmed by text. The intro sets the stage, and each tab dives into a specific duality (e.g., Extensión vs Profundidad). I chose a tabbed approach because each principle is a distinct analytical lens; isolating them improves readability and allows for dedicated interactive visualizations per concept. - ->
+    
+    <!- - Visualization & Content Choices: 
+        1. Extensión vs Profundidad -> Goal: Compare viral reach vs deep engagement. Method: Chart.js Bubble Chart. It maps concepts like "Dumbai" (high reach, low depth) vs "Motosierra" (lower initial reach, high conversational depth). Interaction: Tooltips with contextual explanations.
+        2. Continuidad vs Multiplicidad -> Goal: Compare identity maintenance vs stylistic shifts. Method: Chart.js Radar Chart. It compares the "Baño María" studio album vs the "Tiny Desk" session across dimensions like 'Urbano/Electrónico', 'Jazz/Funk', 'Ironía', showing how genre shifts (Multiplicidad) while attitude remains (Continuidad).
+        3. Inmersión vs Extracción -> Goal: Show the flow between digital and physical realms. Method: CSS Flip Cards (HTML/Tailwind only, NO SVG). Interaction: Hovering flips the card to reveal how a digital concept (NPR Logo, Chad Filter) was extracted into physical reality (Vest, T-shirts).
+    - ->
+    
+    <!- - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. Unicode characters used for icons. - ->
+    -->
+
+    <style>
+        body {
+            background-color: #F9F6F0;
+            color: #2A2A2A;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Essential Chart Container Constraints */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px; /* Constrains width on large screens */
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px; /* Base height */
+            max-height: 400px; /* Prevents vertical overflow */
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        /* Flip Card CSS (No SVG, pure CSS interaction) */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .group:hover .group-hover\:rotate-y-180 { transform: rotateY(180deg); }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #F9F6F0; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-npr-accent selection:text-white">
+
+    <!-- Header / Hero -->
+    <header class="w-full bg-npr-dark text-npr-warm py-12 px-6 shadow-md border-b-4 border-npr-accent">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+            <div class="flex-1">
+                <p class="uppercase tracking-widest text-sm font-semibold text-gray-400 mb-2">💿 Estudio de Caso</p>
+                <h1 class="font-display text-4xl md:text-6xl font-bold leading-tight mb-4">
+                    CA7RIEL & Paco Amoroso
+                </h1>
+                <h2 class="text-xl md:text-2xl font-light text-gray-300">
+                    El Tiny Desk a través de la Narrativa Transmedia
+                </h2>
+                <p class="mt-4 text-gray-400 max-w-2xl text-sm leading-relaxed">
+                    Un análisis interactivo basado en los primeros tres principios de Henry Jenkins. Descubre cómo una presentación íntima se transformó en un ecosistema cultural, uniendo referencias políticas, moda reciclada y viralidad musical.
+                </p>
+            </div>
+            <div class="hidden md:flex flex-col items-center justify-center p-6 bg-stone-800 rounded-xl border border-stone-600">
+                <span class="text-6xl mb-2">🎧</span>
+                <span class="font-display font-bold text-npr-accent">TINY DESK</span>
+                <span class="text-xs text-gray-400">NPR Music</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="sticky top-0 z-50 bg-npr-warm/90 backdrop-blur-md border-b border-gray-300 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-wrap justify-center md:justify-start gap-2 py-3">
+            <button onclick="switchTab('tab-1')" id="btn-tab-1" class="tab-btn px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 bg-npr-dark text-white shadow-md">
+                📱 1. Extensión vs Profundidad
+            </button>
+            <button onclick="switchTab('tab-2')" id="btn-tab-2" class="tab-btn px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 bg-transparent text-gray-600 hover:bg-gray-200">
+                🔄 2. Continuidad vs Multiplicidad
+            </button>
+            <button onclick="switchTab('tab-3')" id="btn-tab-3" class="tab-btn px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 bg-transparent text-gray-600 hover:bg-gray-200">
+                🪡 3. Inmersión vs Extracción
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow w-full max-w-5xl mx-auto p-6 md:py-12">
+
+        <!-- TAB 1: Extensión vs Profundidad -->
+        <section id="tab-1" class="tab-content animate-fade-in block">
+            <div class="mb-8">
+                <h3 class="font-display text-3xl font-bold mb-3 border-b-2 border-npr-accent inline-block pb-1">1. Extensión vs. Profundidad</h3>
+                <p class="text-gray-700 leading-relaxed text-lg">
+                    Este principio analiza la dualidad entre cómo el contenido se <strong class="text-npr-accent">propaga horizontalmente</strong> (viralidad) y cómo invita a la audiencia a <strong class="text-npr-blue">investigar verticalmente</strong> (análisis y significado).
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
+                <!-- Text Content -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+                        <h4 class="font-display text-xl font-bold text-npr-accent mb-2 flex items-center gap-2">
+                            <span>🚀</span> Extensión (Expansión)
+                        </h4>
+                        <p class="text-sm text-gray-600 mb-4 border-b pb-2">Capacidad del contenido para ser difundido activamente por los usuarios.</p>
+                        <ul class="space-y-3 text-sm text-gray-800">
+                            <li class="flex items-start gap-2">
+                                <span class="text-green-500 mt-1">✔</span>
+                                <span><strong>Ganchos Virales:</strong> La canción que explotó y se compartió masivamente en redes (TikTok, X, Instagram) fue <em>"Dumbai"</em>.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-green-500 mt-1">✔</span>
+                                <span><strong>Rol Publicitario:</strong> El Tiny Desk funcionó como amplificador del álbum <em>Baño María</em> y reflotó su EP <em>PAPOTA</em>, del cual se viralizó posteriormente la canción <em>"Día del amigo"</em>.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-green-500 mt-1">✔</span>
+                                <span><strong>Diseño para el Frame:</strong> Elementos visuales altamentes específicos (el chaleco de corazones, el sombrero azul) fueron diseñados para destacar en los encuadres, facilitando recortes virales de alto impacto para públicos nuevos.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-stone-800 text-white p-6 rounded-2xl shadow-sm">
+                        <h4 class="font-display text-xl font-bold text-blue-400 mb-2 flex items-center gap-2">
+                            <span>🧠</span> Profundidad (Drillability)
+                        </h4>
+                        <p class="text-sm text-gray-400 mb-4 border-b border-stone-600 pb-2">Capacidad del universo narrativo para motivar a la audiencia a buscar más información.</p>
+                        <ul class="space-y-3 text-sm text-gray-200">
+                            <li class="flex items-start gap-2">
+                                <span class="text-blue-400 mt-1">↳</span>
+                                <span><strong>Capas de Significado:</strong> La audiencia no solo consumió el show, sino que investigó el vestuario, las referencias culturales argentinas y la crítica social detrás del humor.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-blue-400 mt-1">↳</span>
+                                <span><strong>Análisis Lirico/Político:</strong> En <em>"La que puede, puede"</em>, se debatió la ironía sobre el éxito material y la referencia a la "motosierra" (contexto político argentino).</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-blue-400 mt-1">↳</span>
+                                <span><strong>Inteligencia Colectiva:</strong> Comunidades en Reddit y foros colaboraron para explicar estas referencias a usuarios internacionales y analizaron la compleja fusión de géneros (jazz, funk, hip hop).</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Visualization -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col h-full">
+                    <h4 class="font-semibold text-center mb-1 text-gray-800">Mapa de Alcance vs Significado</h4>
+                    <p class="text-xs text-center text-gray-500 mb-4">Interacciona con las burbujas para ver qué impulsó cada elemento.</p>
+                    
+                    <!-- THE CHART CONTAINER -->
+                    <div class="chart-container flex-grow">
+                        <canvas id="bubbleChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-xs text-gray-500 text-center">
+                        <strong>Eje X:</strong> Nivel de Profundidad (Búsqueda de significado) <br>
+                        <strong>Eje Y:</strong> Nivel de Extensión (Viralidad en redes) <br>
+                        <strong>Tamaño:</strong> Volumen de conversación generada
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: Continuidad vs Multiplicidad -->
+        <section id="tab-2" class="tab-content hidden animate-fade-in">
+             <div class="mb-8">
+                <h3 class="font-display text-3xl font-bold mb-3 border-b-2 border-npr-blue inline-block pb-1">2. Continuidad vs. Multiplicidad</h3>
+                <p class="text-gray-700 leading-relaxed text-lg">
+                    ¿Cómo los artistas mantienen su <strong class="text-npr-dark">identidad principal</strong> intacta a través de los medios, al mismo tiempo que ofrecen <strong class="text-npr-blue">versiones alternativas</strong> de su propio universo estético y musical?
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 items-center">
+                <!-- Text Column -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="border-l-4 border-npr-dark pl-4">
+                        <h4 class="font-bold text-lg mb-1">🔗 Continuidad (Coherencia)</h4>
+                        <p class="text-sm text-gray-600">
+                            A pesar del formato acústico íntimo del Tiny Desk, CA7RIEL y Paco Amoroso mantuvieron una coherencia absoluta con su esencia. Su identidad irreverente, el humor absurdo, la exageración performática y su autodenominación como "degenerados" (sin ataduras de género) siguieron intactos. Continuaron su habitual burla al machismo (los "bro" de gimnasio) y mantuvieron su credibilidad escénica.
+                        </p>
+                    </div>
+
+                    <div class="border-l-4 border-blue-500 pl-4">
+                        <h4 class="font-bold text-lg mb-1">🎭 Multiplicidad (Versiones Alternativas)</h4>
+                        <p class="text-sm text-gray-600">
+                            El Tiny Desk funcionó como un "episodio" alternativo. Tomaron su álbum de estudio <em>Baño María</em> —cuyo sonido original es marcadamente electrónico, electro-house y trap— y crearon una versión musical paralela. Lo transformaron en una sesión de jazz-funk impecable, con percusión latina y cantando totalmente sin Auto-Tune, demostrando que su universo puede presentarse en diferentes "pieles" estéticas.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Radar Chart -->
+                <div class="lg:col-span-3 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+                    <h4 class="font-semibold text-center mb-1 text-gray-800">Comparativa Estético-Musical</h4>
+                    <p class="text-xs text-center text-gray-500 mb-4">El perfil de "Baño María" (Álbum) vs "Tiny Desk" (Live)</p>
+                    
+                    <!-- THE CHART CONTAINER -->
+                    <div class="chart-container">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: Inmersión vs Extracción -->
+        <section id="tab-3" class="tab-content hidden animate-fade-in">
+             <div class="mb-8">
+                <h3 class="font-display text-3xl font-bold mb-3 border-b-2 border-stone-800 inline-block pb-1">3. Inmersión vs. Extracción</h3>
+                <p class="text-gray-700 leading-relaxed text-lg">
+                    La creación de un mundo propio donde el espectador puede <strong>sumergirse</strong>, y el proceso de <strong>extraer</strong> elementos digitales o ficticios de ese mundo hacia el plano físico y real de la audiencia.
+                </p>
+            </div>
+
+            <div class="mb-8 bg-stone-200 rounded-xl p-6 border border-stone-300">
+                <h4 class="font-bold text-xl mb-2 flex items-center gap-2"><span>🛋️</span> Inmersión</h4>
+                <p class="text-gray-700">
+                    El formato reducido del Tiny Desk, la cámara cercana y la interacción constante generaron un ambiente de intimidad. La puesta en escena, a cargo de la vestuarista Celina Lattanzio, construyó un universo estético hipnótico: abrigos vintage, lentes triples y prendas excéntricas transformaron el set en un mundo propio, haciendo sentir al espectador frente a una <em>"boyband" vanguardista</em> del futuro.
+                </p>
+            </div>
+
+            <h4 class="font-display text-2xl font-bold text-center mb-6">El Proceso de Extracción Físico</h4>
+            <p class="text-center text-gray-600 text-sm mb-8 max-w-2xl mx-auto">
+                La extrabilidad ocurrió de forma creativa a través del vestuario. Interactúa con las tarjetas para revelar cómo elementos digitales y conceptuales se materializaron en el mundo real del escenario.
+            </p>
+
+            <!-- Flip Cards Grid (No SVG, purely HTML/Tailwind) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 perspective-1000">
+                
+                <!-- Card 1 -->
+                <div class="group h-64 w-full cursor-pointer perspective-1000">
+                    <div class="relative h-full w-full rounded-xl shadow-md transition-all duration-500 transform-style-3d group-hover:rotate-y-180">
+                        <!-- Front -->
+                        <div class="absolute inset-0 backface-hidden bg-white border border-gray-200 rounded-xl flex flex-col items-center justify-center p-6 text-center">
+                            <div class="text-5xl mb-4">❤️</div>
+                            <h5 class="font-bold text-lg">Chaleco de Corazones</h5>
+                            <span class="text-xs font-semibold text-gray-400 mt-2 uppercase">Ver Origen</span>
+                        </div>
+                        <!-- Back -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-npr-accent text-white rounded-xl flex flex-col items-center justify-center p-6 text-center shadow-inner">
+                            <p class="text-sm font-semibold uppercase mb-2 border-b border-white/30 pb-1">Origen Digital</p>
+                            <p class="text-base">Extrajeron el emblemático <strong>logo digital</strong> del mes latino de NPR (un corazón) y lo materializaron construyendo un chaleco físico lleno de corazones de peluche para Paco Amoroso.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="group h-64 w-full cursor-pointer perspective-1000">
+                    <div class="relative h-full w-full rounded-xl shadow-md transition-all duration-500 transform-style-3d group-hover:rotate-y-180">
+                        <!-- Front -->
+                        <div class="absolute inset-0 backface-hidden bg-white border border-gray-200 rounded-xl flex flex-col items-center justify-center p-6 text-center">
+                            <div class="text-5xl mb-4">🗿</div>
+                            <h5 class="font-bold text-lg">Remeras "Chad"</h5>
+                            <span class="text-xs font-semibold text-gray-400 mt-2 uppercase">Ver Origen</span>
+                        </div>
+                        <!-- Back -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-stone-800 text-white rounded-xl flex flex-col items-center justify-center p-6 text-center shadow-inner">
+                            <p class="text-sm font-semibold text-gray-400 uppercase mb-2 border-b border-stone-600 pb-1">Origen Digital</p>
+                            <p class="text-base">Extrajeron el famoso <strong>filtro digital</strong> de redes sociales "Chad" (usado para exagerar rasgos faciales masculinos) y lo estamparon físicamente en las camisetas de los músicos de sesión.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="group h-64 w-full cursor-pointer perspective-1000">
+                    <div class="relative h-full w-full rounded-xl shadow-md transition-all duration-500 transform-style-3d group-hover:rotate-y-180">
+                        <!-- Front -->
+                        <div class="absolute inset-0 backface-hidden bg-white border border-gray-200 rounded-xl flex flex-col items-center justify-center p-6 text-center">
+                            <div class="text-5xl mb-4">👙</div>
+                            <h5 class="font-bold text-lg">Bermudas Recicladas</h5>
+                            <span class="text-xs font-semibold text-gray-400 mt-2 uppercase">Ver Origen</span>
+                        </div>
+                        <!-- Back -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-blue-700 text-white rounded-xl flex flex-col items-center justify-center p-6 text-center shadow-inner">
+                            <p class="text-sm font-semibold text-blue-300 uppercase mb-2 border-b border-blue-500 pb-1">Origen Conceptual</p>
+                            <p class="text-base">Para materializar su estética sensual irreverente, la vestuarista extrajo el concepto de moda vanguardista fabricando las bermudas de CA7RIEL con <strong>30 corpiños reciclados</strong> unidos físicamente.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-stone-200 py-6 text-center text-sm text-gray-500 mt-auto border-t border-stone-300">
+        <p>Análisis interactivo basado en la teoría de Henry Jenkins. Datos extraídos de Rolling Stone e investigaciones de audiencia (Reddit/Redes Sociales).</p>
+    </footer>
+
+    <!-- Interactive Logic & Chart Initialization -->
+    <script>
+        // --- Navigation Logic ---
+        function switchTab(tabId) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('block');
+            });
+            
+            // Reset all buttons
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('bg-npr-dark', 'text-white', 'shadow-md');
+                el.classList.add('bg-transparent', 'text-gray-600');
+            });
+
+            // Show selected content
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(tabId).classList.add('block');
+
+            // Highlight selected button
+            const btnId = 'btn-' + tabId;
+            const activeBtn = document.getElementById(btnId);
+            activeBtn.classList.remove('bg-transparent', 'text-gray-600');
+            activeBtn.classList.add('bg-npr-dark', 'text-white', 'shadow-md');
+            
+            // Re-render charts slightly after to ensure correct container sizing
+            setTimeout(() => {
+                if(tabId === 'tab-1' && bubbleChartInstance) {
+                    bubbleChartInstance.resize();
+                }
+                if(tabId === 'tab-2' && radarChartInstance) {
+                    radarChartInstance.resize();
+                }
+            }, 50);
+        }
+
+        // --- Chart.js Initialization ---
+        let bubbleChartInstance = null;
+        let radarChartInstance = null;
+
+        // Custom function to wrap text for labels (required by prompt)
+        const wrapText = (text, maxLength) => {
+            if (typeof text !== 'string') return text;
+            const words = text.split(' ');
+            let lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + word).length > maxLength) {
+                    lines.push(currentLine.trim());
+                    currentLine = word + ' ';
+                } else {
+                    currentLine += word + ' ';
+                }
+            });
+            lines.push(currentLine.trim());
+            return lines;
+        };
+
+        window.onload = function() {
+            initBubbleChart();
+            initRadarChart();
+        };
+
+        function initBubbleChart() {
+            const ctx = document.getElementById('bubbleChart').getContext('2d');
+            
+            // Data mapping based on the analysis
+            // X: Profundidad, Y: Extensión, R: Size of impact
+            const dataPoints = [
+                { x: 2, y: 9, r: 25, label: "Canción 'Dumbai'", desc: "Alta viralización rápida (TikTok/X), menor análisis profundo." },
+                { x: 3, y: 8, r: 20, label: "Canción 'Día del amigo'", desc: "Viralización post-EP PAPOTA, formato más superficial." },
+                { x: 7, y: 6, r: 18, label: "Diseño: Sombrero/Chaleco", desc: "Clips visuales que atrajeron nuevo público y generaron análisis estético." },
+                { x: 9, y: 4, r: 22, label: "Referencia 'Motosierra'", desc: "Menos alcance masivo, pero generó debates políticos profundos (Reddit)." },
+                { x: 8, y: 5, r: 15, label: "Fusión Jazz/Funk", desc: "Análisis musical especializado sobre la reinterpretación de Baño María." }
+            ];
+
+            bubbleChartInstance = new Chart(ctx, {
+                type: 'bubble',
+                data: {
+                    datasets: [{
+                        label: 'Elementos del Tiny Desk',
+                        data: dataPoints,
+                        backgroundColor: 'rgba(217, 56, 30, 0.6)', // npr-accent
+                        borderColor: '#D9381E',
+                        borderWidth: 1,
+                        hoverBackgroundColor: 'rgba(29, 78, 216, 0.8)', // npr-blue on hover
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // CRITICAL: Allows Tailwind container to dictate height
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: (context) => context[0].raw.label,
+                                label: (context) => {
+                                    const d = context.raw.desc;
+                                    return wrapText(d, 40); // Apply 16-40 char wrapping logic
+                                }
+                            },
+                            backgroundColor: 'rgba(42, 42, 42, 0.9)',
+                            padding: 12,
+                            titleFont: { size: 14, family: 'Inter' },
+                            bodyFont: { size: 12, family: 'Inter' }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Nivel de Profundidad (Drillability)', font: {weight: 'bold'} },
+                            min: 0, max: 10,
+                            grid: { color: '#e5e7eb' }
+                        },
+                        y: {
+                            title: { display: true, text: 'Nivel de Extensión (Spreadability)', font: {weight: 'bold'} },
+                            min: 0, max: 10,
+                            grid: { color: '#e5e7eb' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initRadarChart() {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            
+            radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: [
+                        wrapText('Urbano / Electrónica', 16), 
+                        wrapText('Uso de Auto-Tune', 16), 
+                        wrapText('Ironía y Humor', 16), 
+                        wrapText('Espíritu Subversivo', 16), 
+                        wrapText('Instrumentación Acústica (Jazz/Funk)', 16)
+                    ],
+                    datasets: [
+                        {
+                            label: 'Álbum "Baño María" (Original)',
+                            data: [9, 9, 8, 8, 2],
+                            backgroundColor: 'rgba(42, 42, 42, 0.2)', // Dark gray
+                            borderColor: 'rgba(42, 42, 42, 1)',
+                            pointBackgroundColor: 'rgba(42, 42, 42, 1)',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Versión Tiny Desk',
+                            data: [3, 0, 8, 9, 10], // Multiplicidad shown by diff, Continuidad by overlap
+                            backgroundColor: 'rgba(29, 78, 216, 0.4)', // npr-blue
+                            borderColor: '#1D4ED8',
+                            pointBackgroundColor: '#1D4ED8',
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // CRITICAL constraint
+                    scales: {
+                        r: {
+                            angleLines: { color: '#e5e7eb' },
+                            grid: { color: '#e5e7eb' },
+                            pointLabels: {
+                                font: { size: 11, family: 'Inter' },
+                                color: '#4b5563'
+                            },
+                            ticks: { display: false, min: 0, max: 10 }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'Inter' },
+                                usePointStyle: true,
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(42, 42, 42, 0.9)',
+                            titleFont: { family: 'Inter' },
+                            bodyFont: { family: 'Inter' }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
